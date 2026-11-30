@@ -8,7 +8,7 @@ import {
 } from 'react-router';
 import { findByParts, loadCatalog } from '../data';
 import type { Catalog, Selection } from '../types';
-import { conflictIds, defaultPick, generate, selectedSections, totals } from '../lib/schedule';
+import { MAX_OPTIONS, conflictIds, defaultPick, generate, selectedSections, totals } from '../lib/schedule';
 import { decode, encode, load, save } from '../lib/share';
 import { lastCatalog } from '../lib/storage';
 import { hueFor } from '../lib/colors';
@@ -156,7 +156,7 @@ function Builder({ cat }: { cat: Catalog }) {
                 <button onClick={() => applyOption(options, (optIdx - 1 + options.length) % options.length)} aria-label="Previous">‹</button>
                 <span>
                   {optIdx + 1} / {options.length}
-                  {options.length >= 500 && '+'}
+                  {options.length >= MAX_OPTIONS && '+'}
                 </span>
                 <button onClick={() => applyOption(options, (optIdx + 1) % options.length)} aria-label="Next">›</button>
                 <button className="close" onClick={() => setOptions(null)} aria-label="Close">×</button>

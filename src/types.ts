@@ -1,4 +1,8 @@
-/** Raw row as stored in a catalog JSON file (one row per registrar line). */
+/**
+ * One registrar line. A section that meets in different rooms or at different
+ * times on different days (e.g. Tue in 7E.429, Thu online) has several rows
+ * with the same course + section; they are merged into one Section.
+ */
 export interface RawSection {
   course: string;        // "CSCI 531"
   section: string;       // "1L", "1Lb", "1P"
@@ -9,7 +13,8 @@ export interface RawSection {
   time: string | null;   // "14:30-15:45" (24h) — null for online/distant
   cap: number;
   faculty: string;
-  room: string | null;
+  room: string | null;   // "online" = scheduled but held online
+  note?: string;         // shown in the details popover (e.g. data corrections)
 }
 
 /**
@@ -45,14 +50,24 @@ export interface Meeting {
   day: Day;
   start: number; // minutes from midnight
   end: number;
+  room: string | null;
 }
 
-export interface Section extends RawSection {
+export interface Section {
   id: string;        // "CSCI 531|1L"
   key: string;       // "CSCI531-1L" — compact form for share links
-  kind: string;      // "L", "Lb", "P" — a course needs one section of each kind
+  course: string;
+  section: string;
+  kind: string;      // "L", "Lb", "R" — a course needs one section of each kind
+  title: string;
+  us: number;
+  ects: number;
+  cap: number;
+  faculty: string;
   meetings: Meeting[];
+  /** No scheduled time at all (online/distant) — shown below the grid. */
   online: boolean;
+  notes: string[];
 }
 
 export interface Course {

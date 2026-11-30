@@ -106,30 +106,51 @@ function build(meta: CatalogMeta, raw: RawCatalog): Catalog {
   const byCode = new Map<string, Course>();
 
   for (const r of raw.sections) {
-    const meetings = parseMeetings(r.days, r.time);
-    const s: Section = {
-      ...r,
-      id: `${r.course}|${r.section}`,
-      key: `${r.course.replace(/\s+/g, '')}-${r.section}`,
-      kind: r.section.replace(/^\d+/, '') || 'L',
-      meetings,
-      online: meetings.length === 0,
-    };
-    sections.set(s.id, s);
-
-    let c = byCode.get(r.course);
-    if (!c) {
-      c = {
-        code: r.course,
-        subject: r.course.split(' ')[0],
+    const id = `${r.course}|${r.section}`;
+    const meetings = parseMeetings(r.days, r.time, r.room);
+    let s = sections.get(id);
+    if (s) {
+      // Another line of the same section: different days/room.
+      s.meetings.push(...meetings);
+      if (!s.faculty.split(', ').includes(r.faculty) && r.faculty !== 'TBA') s.faculty += `, ${r.faculty}`;
+      if (r.note) s.notes.push(r.note);
+    } else {
+      s = {
+        id,
+        key: `${r.course.replace(/\s+/g, '')}-${r.section}`,
+        course: r.course,
+        section: r.section,
+        kind: r.section.replace(/^\d+/, '') || 'L',
         title: r.title,
         us: r.us,
         ects: r.ects,
+        cap: r.cap,
+        faculty: r.faculty,
+        meetings,
+        online: false,
+        notes: r.note ? [r.note] : [],
+      };
+      sections.set(id, s);
+    }
+  }
+
+  for (const s of sections.values()) {
+    s.meetings.sort((a, b) => a.day - b.day || a.start - b.start);
+    s.online = s.meetings.length === 0;
+
+    let c = byCode.get(s.course);
+    if (!c) {
+      c = {
+        code: s.course,
+        subject: s.course.split(' ')[0],
+        title: s.title,
+        us: s.us,
+        ects: s.ects,
         components: {},
         sections: [],
         online: true,
       };
-      byCode.set(r.course, c);
+      byCode.set(s.course, c);
     }
     c.sections.push(s);
     (c.components[s.kind] ??= []).push(s);

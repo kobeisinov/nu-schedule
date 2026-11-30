@@ -29,11 +29,14 @@ export function defaultPick(course: Course): Record<string, string> {
   return Object.fromEntries(Object.entries(course.components).map(([k, list]) => [k, list[0].id]));
 }
 
-const MAX_RESULTS = 500;
+/** How many clash-free options to rank, and how many to return. */
+const COLLECT = 20_000;
+export const MAX_OPTIONS = 300;
 
 /**
- * Every clash-free combination of sections for the chosen courses,
- * best first: fewest days on campus, then least idle time between classes.
+ * Clash-free combinations of sections for the chosen courses, best first:
+ * fewest days on campus, then least idle time between classes.
+ * Collects up to COLLECT before ranking so "best" is meaningful on large catalogs.
  */
 export function generate(cat: Catalog, codes: string[]): Selection[] {
   const slots: { code: string; kind: string; options: Section[] }[] = [];
@@ -50,7 +53,7 @@ export function generate(cat: Catalog, codes: string[]): Selection[] {
   let explored = 0;
 
   const walk = (i: number) => {
-    if (results.length >= MAX_RESULTS || ++explored > 200_000) return;
+    if (results.length >= COLLECT || ++explored > 500_000) return;
     if (i === slots.length) {
       results.push([...picked]);
       return;
@@ -68,6 +71,7 @@ export function generate(cat: Catalog, codes: string[]): Selection[] {
   return results
     .map((secs) => ({ secs, score: score(secs) }))
     .sort((a, b) => a.score - b.score)
+    .slice(0, MAX_OPTIONS)
     .map(({ secs }) => {
       const sel: Selection = {};
       for (const s of secs) (sel[s.course] ??= {})[s.kind] = s.id;

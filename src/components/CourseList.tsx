@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { Catalog, Course, Section } from '../types';
-import { overlaps } from '../lib/time';
+import { describe, overlaps } from '../lib/time';
 
 interface Props {
   cat: Catalog;
@@ -13,10 +13,7 @@ interface Props {
 function when(c: Course): string {
   if (c.online) return 'Online';
   const lec = Object.values(c.components)[0];
-  if (c.sections.length === 1 || lec.length === 1) {
-    const s = lec[0];
-    return `${s.days} ${s.time?.replace('-', '–')}`;
-  }
+  if (c.sections.length === 1 || lec.length === 1) return describe(lec[0].meetings);
   return `${c.sections.length} sections`;
 }
 

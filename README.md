@@ -47,13 +47,18 @@ rename published files.
       "us": 4, "ects": 8,
       "days": "MWF",                 // in order from M T W R F S, or null for online/distant
       "time": "09:00-09:50",         // 24h, or null for online/distant
-      "cap": 40, "faculty": "...", "room": "7.210"   // room null if none
+      "cap": 40, "faculty": "...", "room": "7.210"   // "online" if held online, null if none
+      // "note": "..."                // optional, shown in the details popover
     }
   ]
 }
 ```
 
-Section kind is the letters after the number (`1L` → `L`, `1Lb` → `Lb`, `2R` → `R`).
+One row per registrar line. When a section meets on different days in different rooms
+(e.g. Tue in 7E.429, Thu online), the PDF lists it twice — copy both rows as-is; they are
+merged into one section. Rows of the same section must not overlap in time.
+
+Section kind is the letters after the number (`1L` → `L`, `1Lb` → `Lb`, `2R` → `R`, `1CLb` → `CLb`).
 A course needs one section of every kind it has, so lecture + lab courses work automatically.
 
 `pnpm build` runs `scripts/check-catalogs.mjs` first (unknown school/level, bad days/times,

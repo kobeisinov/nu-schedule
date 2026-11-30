@@ -1,4 +1,5 @@
 import type { Catalog, Selection } from '../types';
+import { describe } from '../lib/time';
 
 interface Props {
   cat: Catalog;
@@ -9,7 +10,16 @@ interface Props {
   onRemove: (code: string) => void;
 }
 
-const KIND_LABEL: Record<string, string> = { L: 'Lecture', Lb: 'Lab', P: 'Project', R: 'Recitation', S: 'Seminar', Th: 'Thesis' };
+const KIND_LABEL: Record<string, string> = {
+  L: 'Lecture',
+  Lb: 'Lab',
+  CLb: 'Lab',
+  R: 'Recitation',
+  S: 'Seminar',
+  P: 'Project',
+  Th: 'Thesis',
+  Int: 'Internship',
+};
 
 export function Selected({ cat, sel, conflicts, hueOf, onPick, onRemove }: Props) {
   const codes = Object.keys(sel);
@@ -42,10 +52,10 @@ export function Selected({ cat, sel, conflicts, hueOf, onPick, onRemove }: Props
                             key={s.id}
                             className={`${active ? 'on' : ''} ${active && conflicts.has(s.id) ? 'clash' : ''}`}
                             onClick={() => onPick(code, kind, s.id)}
-                            title={`${s.faculty}${s.room ? ` · ${s.room}` : ''}`}
+                            title={s.faculty}
                           >
                             <span className="seg-sec">{s.section}</span>
-                            <span className="seg-time">{s.online ? 'Online' : `${s.days} ${s.time?.replace('-', '–')}`}</span>
+                            <span className="seg-time">{describe(s.meetings)}</span>
                             <span className="seg-fac">
                               {s.faculty}
                               {s.cap === 0 && ' · cap TBA'}

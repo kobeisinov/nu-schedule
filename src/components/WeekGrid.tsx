@@ -1,6 +1,6 @@
-import { forwardRef, useEffect, useRef, useState } from 'react';
+import { Fragment, forwardRef, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Catalog, Meeting, Section, Selection } from '../types';
-import { DAY_NAMES, fmt } from '../lib/time';
+import { DAY_NAMES, describe, fmt, isRemote } from '../lib/time';
 
 interface Props {
   cat: Catalog;
@@ -152,6 +152,7 @@ export const WeekGrid = forwardRef<HTMLDivElement, Props>(function WeekGrid(
                         <div className="b-time">
                           <span className="t-full">{fmt(m.start)}–{fmt(m.end)}</span>
                           <span className="t-short">{fmt(m.start)}</span>
+                          {isRemote(m.room) && <span className="b-remote">online</span>}
                         </div>
                       )}
                       {lines >= 3 && <div className="b-line b-title">{s.title}</div>}
@@ -168,7 +169,7 @@ export const WeekGrid = forwardRef<HTMLDivElement, Props>(function WeekGrid(
                       className={cls}
                       style={style}
                       onClick={(e) => open(s, e)}
-                      title={`${s.course} ${s.section} · ${s.title}\n${fmt(m.start)}–${fmt(m.end)}\n${s.faculty}${s.room ? ` · ${s.room}` : ''}`}
+                      title={`${s.course} ${s.section} · ${s.title}\n${fmt(m.start)}–${fmt(m.end)}${m.room ? ` · ${m.room}` : ''}\n${s.faculty}`}
                     >
                       {body}
                     </button>
@@ -233,12 +234,28 @@ interface PopProps {
 }
 
 const Popover = forwardRef<HTMLDivElement, PopProps>(function Popover({ s, x, y, options, clash, onPick, onRemove }, ref) {
-  const W = 280;
+  const W = 300;
+  const inner = useRef<HTMLDivElement>(null);
+  const [top, setTop] = useState(y + 8);
   const left = Math.max(8, Math.min(x + 8, window.innerWidth - W - 8));
-  const top = Math.max(8, Math.min(y + 8, window.innerHeight - 260));
-  const when = s.online ? 'Online / distant' : `${s.days} ${s.time?.replace('-', '–')}`;
+
+  // Keep it on screen once its real height is known.
+  useLayoutEffect(() => {
+    const h = inner.current?.offsetHeight ?? 0;
+    setTop(Math.max(8, Math.min(y + 8, window.innerHeight - h - 8)));
+  }, [y, s.id]);
+
   return (
-    <div ref={ref} className="pop" style={{ left, top, width: W, ['--h' as string]: 0 }} role="dialog">
+    <div
+      ref={(el) => {
+        inner.current = el;
+        if (typeof ref === 'function') ref(el);
+        else if (ref) ref.current = el;
+      }}
+      className="pop"
+      style={{ left, top, width: W }}
+      role="dialog"
+    >
       <div className="pop-head">
         <span className="c-code">{s.course}</span>
         <span className="dim">{s.section}</span>
@@ -247,24 +264,38 @@ const Popover = forwardRef<HTMLDivElement, PopProps>(function Popover({ s, x, y,
       <div className="pop-title">{s.title}</div>
       <dl className="pop-dl">
         <dt>When</dt>
-        <dd>{when}{clash && <span className="warn"> · clash</span>}</dd>
+        <dd>
+          {s.online ? (
+            'Online / distant'
+          ) : (
+            <ul className="pop-meet">
+              {s.meetings.map((m, i) => (
+                <li key={i}>
+                  <span>{DAY_NAMES[m.day]} {fmt(m.start)}–{fmt(m.end)}</span>
+                  {m.room && <span className={isRemote(m.room) ? 'remote' : 'dim'}>{m.room}</span>}
+                </li>
+              ))}
+            </ul>
+          )}
+          {clash && <span className="warn">Time clash</span>}
+        </dd>
         <dt>Instructor</dt>
         <dd>{s.faculty}</dd>
-        {s.room && (
-          <>
-            <dt>Room</dt>
-            <dd>{s.room}</dd>
-          </>
-        )}
         <dt>Cap</dt>
         <dd>{s.cap === 0 ? 'TBA' : s.cap}</dd>
+        {s.notes.map((n, i) => (
+          <Fragment key={i}>
+            <dt>Note</dt>
+            <dd className="dim">{n}</dd>
+          </Fragment>
+        ))}
       </dl>
       {options.length > 1 && (
         <div className="pop-opts">
           {options.map((o) => (
             <button key={o.id} className={o.id === s.id ? 'on' : ''} onClick={() => onPick(o.id)}>
               <span className="seg-sec">{o.section}</span>
-              <span>{o.online ? 'Online' : o.time?.replace('-', '–')}</span>
+              <span>{describe(o.meetings)}</span>
             </button>
           ))}
         </div>

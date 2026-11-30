@@ -9,7 +9,7 @@ const SEASONS = META.seasons;
 const LEVELS = META.levels.map((l) => l.id);
 const SCHOOLS = Object.keys(META.schools);
 const TOP_KEYS = ['start', 'end', 'updated', 'sections'];
-const ROW_KEYS = ['course', 'section', 'title', 'us', 'ects', 'days', 'time', 'cap', 'faculty', 'room'];
+const ROW_KEYS = ['course', 'section', 'title', 'us', 'ects', 'days', 'time', 'cap', 'faculty', 'room', 'note'];
 
 const errors = [];
 const warnings = [];
@@ -56,7 +56,7 @@ for (const term of readdirSync(ROOT).sort()) {
       continue;
     }
 
-    const seen = new Set();
+    const seen = new Map();
     const byCourse = new Map();
     data.sections.forEach((s, i) => {
       rows++;
@@ -67,7 +67,8 @@ for (const term of readdirSync(ROOT).sort()) {
       if (typeof s.title !== 'string' || !s.title.trim()) err(`${at}: missing "title"`);
       for (const k of ['us', 'ects', 'cap']) if (typeof s[k] !== 'number' || s[k] < 0) err(`${at}: "${k}" must be a number ≥ 0`);
       if (typeof s.faculty !== 'string') err(`${at}: "faculty" must be a string (use "TBA")`);
-      if (s.room !== null && typeof s.room !== 'string') err(`${at}: "room" must be a string or null`);
+      if (s.room !== null && typeof s.room !== 'string') err(`${at}: "room" must be a string or null ("online" if held online)`);
+      if (s.note !== undefined && (typeof s.note !== 'string' || !s.note)) err(`${at}: "note" must be a non-empty string`);
 
       const online = s.days === null && s.time === null;
       if (!online) {
@@ -76,9 +77,28 @@ for (const term of readdirSync(ROOT).sort()) {
         else if (toMin(s.time.slice(0, 5)) >= toMin(s.time.slice(6))) err(`${at}: time ends before it starts`);
       }
 
+      // Several rows per section are allowed (different days/rooms), but they
+      // must not overlap and can't mix "online/distant" with scheduled rows.
       const id = `${s.course}|${s.section}`;
-      if (seen.has(id)) err(`${at}: duplicate section`);
-      seen.add(id);
+      const prev = seen.get(id);
+      if (prev) {
+        if (online || prev.online) err(`${at}: online/distant section repeated — one row only`);
+        else if (s.cap !== prev.row.cap) warnings.push(`${where}: ${at}: cap differs from earlier row of the same section`);
+        if (!online && typeof s.days === 'string' && typeof s.time === 'string') {
+          const [a0, a1] = [toMin(s.time.slice(0, 5)), toMin(s.time.slice(6))];
+          for (const p of prev.meetings) {
+            if ([...s.days].some((d) => p.days.includes(d)) && a0 < p.end && p.start < a1) {
+              err(`${at}: overlaps another row of the same section`);
+              break;
+            }
+          }
+        }
+      }
+      const entry = prev ?? { row: s, online, meetings: [] };
+      if (!online && typeof s.days === 'string' && typeof s.time === 'string' && s.time.length === 11) {
+        entry.meetings.push({ days: s.days, start: toMin(s.time.slice(0, 5)), end: toMin(s.time.slice(6)) });
+      }
+      seen.set(id, entry);
 
       const first = byCourse.get(s.course);
       if (!first) byCourse.set(s.course, s);
@@ -96,4 +116,4 @@ if (errors.length) {
   console.error(`\n${errors.length} catalog error(s). Fix before building.`);
   process.exit(1);
 }
-console.log(`catalogs ok: ${files} file(s), ${rows} sections`);
+console.log(`catalogs ok: ${files} file(s), ${rows} rows`);
