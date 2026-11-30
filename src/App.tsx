@@ -198,11 +198,14 @@ export default function App() {
           <WeekGrid
             ref={gridRef}
             cat={cat}
+            sel={sel}
             sections={picked}
             ghost={ghost}
             conflicts={conflicts}
             hueOf={hueOf}
             title={`${label} — ${ects} ECTS`}
+            onPick={pick}
+            onRemove={remove}
           />
 
           <Selected cat={cat} sel={sel} conflicts={conflicts} hueOf={hueOf} onPick={pick} onRemove={remove} />
