@@ -9,7 +9,7 @@ interface Props {
   onRemove: (code: string) => void;
 }
 
-const KIND_LABEL: Record<string, string> = { L: 'Lecture', Lb: 'Lab', P: 'Project', R: 'Recitation', S: 'Seminar' };
+const KIND_LABEL: Record<string, string> = { L: 'Lecture', Lb: 'Lab', P: 'Project', R: 'Recitation', S: 'Seminar', Th: 'Thesis' };
 
 export function Selected({ cat, sel, conflicts, hueOf, onPick, onRemove }: Props) {
   const codes = Object.keys(sel);

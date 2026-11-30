@@ -5,21 +5,39 @@ Schedule builder for Nazarbayev University courses. Static Vite + React app, no 
 ```sh
 pnpm install
 pnpm dev        # http://localhost:5173
-pnpm build      # -> dist/
+pnpm check      # validate catalog files
+pnpm build      # check + typecheck + build -> dist/
 ```
+
+## Pages
+
+| Path | Page |
+|---|---|
+| `/` | Welcome — pick term, school, level |
+| `/schedule/<term>/<school>/<level>?s=…` | Schedule builder (lazy-loaded) |
+| `/schedule` | Redirects to the last-used catalog |
+
+`vercel.json` rewrites every path to `index.html` so deep links work.
 
 ## Adding a term or school
 
-Drop a JSON file into `src/data/catalogs/`. It is picked up automatically; once there is
-more than one catalog, a selector appears in the header and share links include `?t=<id>`.
+One file per term × school × level:
+
+```
+src/data/catalogs/<year>-<season>/<school>-<level>.json
+
+src/data/catalogs/2027-spring/scai-g.json     →  /schedule/2027-spring/scai/g
+src/data/catalogs/2027-spring/scai-phd.json   →  /schedule/2027-spring/scai/phd
+src/data/catalogs/2027-fall/seds-ug.json      →  /schedule/2027-fall/seds/ug
+```
+
+Seasons, levels (`ug` / `g` / `phd`) and schools are registered in `src/data/meta.json`.
+A new school needs one line there (code + full name); a new term or level of an existing
+school needs nothing but the file. The path decides the URL and the storage key, so don't
+rename published files.
 
 ```jsonc
 {
-  "id": "2027-fall-seds-bachelor",   // unique, used in URLs + localStorage
-  "term": "Fall 2027",
-  "school": "SEDS",
-  "schoolName": "School of Engineering and Digital Sciences",
-  "level": "Bachelor",
   "start": "2027-08-16",
   "end": "2027-12-03",
   "updated": "2027-05-01",           // date printed on the registrar PDF
@@ -27,9 +45,9 @@ more than one catalog, a selector appears in the header and share links include 
     {
       "course": "CSCI 151", "section": "1L", "title": "Programming for Scientists and Engineers",
       "us": 4, "ects": 8,
-      "days": "MWF",                 // M T W R F S, or null for online/distant
+      "days": "MWF",                 // in order from M T W R F S, or null for online/distant
       "time": "09:00-09:50",         // 24h, or null for online/distant
-      "cap": 40, "faculty": "...", "room": "7.210"
+      "cap": 40, "faculty": "...", "room": "7.210"   // room null if none
     }
   ]
 }
@@ -37,3 +55,6 @@ more than one catalog, a selector appears in the header and share links include 
 
 Section kind is the letters after the number (`1L` → `L`, `1Lb` → `Lb`, `2R` → `R`).
 A course needs one section of every kind it has, so lecture + lab courses work automatically.
+
+`pnpm build` runs `scripts/check-catalogs.mjs` first (unknown school/level, bad days/times,
+duplicate sections, stray fields…), so a malformed file fails the deploy instead of shipping.

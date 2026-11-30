@@ -1,0 +1,24 @@
+{
+  "start": "2027-01-11",
+  "end": "2027-04-23",
+  "updated": "2026-11-30",
+  "sections": [
+    { "course": "CSCI 700-0", "section": "1R", "title": "Thesis Research", "us": 0, "ects": 0, "days": null, "time": null, "cap": 60, "faculty": "Ben Tyler, Hari Mohan Rai", "room": null },
+    { "course": "CSCI 795", "section": "1L", "title": "Advanced Generative Artificial Intelligence", "us": 4, "ects": 8, "days": "MW", "time": "15:00-15:50", "cap": 10, "faculty": "Anh Tu Nguyen", "room": "7E.222" },
+    { "course": "CSCI 795", "section": "1Lb", "title": "Advanced Generative Artificial Intelligence", "us": 4, "ects": 8, "days": "F", "time": "15:00-15:50", "cap": 10, "faculty": "Anh Tu Nguyen", "room": "3.323" },
+    { "course": "CSCI 796", "section": "1L", "title": "Advanced Trustworthy AI", "us": 3, "ects": 6, "days": "TR", "time": "13:00-14:15", "cap": 10, "faculty": "Hari Mohan Rai", "room": "3.323" },
+    { "course": "DS 704", "section": "1L", "title": "Advanced Data Mining and Decision Support", "us": 3, "ects": 6, "days": "TR", "time": "16:00-17:15", "cap": 10, "faculty": "Jurn Gyu Park", "room": "7.210" },
+    { "course": "MATH 700", "section": "1L", "title": "Doctoral Thesis", "us": 90, "ects": 180, "days": null, "time": null, "cap": 30, "faculty": "Alejandro Javier Castro Castilla", "room": null },
+    { "course": "MATH 700-0", "section": "1L", "title": "Thesis Research", "us": 0, "ects": 0, "days": null, "time": null, "cap": 60, "faculty": "Alejandro Javier Castro Castilla", "room": null },
+    { "course": "MATH 702", "section": "1L", "title": "Functional Analysis with Applications", "us": 4, "ects": 8, "days": "MWF", "time": "10:00-10:50", "cap": 20, "faculty": "Eunghyun Lee", "room": "7.246" },
+    { "course": "MATH 742", "section": "1L", "title": "Advanced Statistical Programming", "us": 4, "ects": 8, "days": "MWF", "time": "16:00-16:50", "cap": 20, "faculty": "Rustem Takhanov", "room": "7.210" },
+    { "course": "MATH 751", "section": "1L", "title": "Probability Theory", "us": 4, "ects": 8, "days": "TR", "time": "16:30-17:45", "cap": 20, "faculty": "Kerem Ugurlu", "room": "7.246" },
+    { "course": "MATH 761", "section": "1L", "title": "Mathematical Finance", "us": 4, "ects": 8, "days": "TR", "time": "10:30-11:45", "cap": 20, "faculty": "Dongming Wei", "room": "7.317" },
+    { "course": "MATH 776", "section": "1L", "title": "Advanced Numerical Methods for Partial Differential Equations", "us": 4, "ects": 8, "days": "TR", "time": "09:00-10:15", "cap": 20, "faculty": "Alejandro Javier Castro Castilla", "room": "7.210" },
+    { "course": "ROBT 700", "section": "1Th", "title": "Thesis Research", "us": 89, "ects": 178, "days": null, "time": null, "cap": 30, "faculty": "Ton Duc Do", "room": null },
+    { "course": "ROBT 700-0", "section": "1R", "title": "Thesis Research", "us": 0, "ects": 0, "days": null, "time": null, "cap": 30, "faculty": "Ton Duc Do", "room": null },
+    { "course": "ROBT 702", "section": "1L", "title": "Advanced Robot Perception and Vision", "us": 4, "ects": 8, "days": "TR", "time": "16:00-17:15", "cap": 10, "faculty": "Anara Sandygulova", "room": "3.316" },
+    { "course": "ROBT 704", "section": "1L", "title": "Hardware / Software Co-Design", "us": 3, "ects": 6, "days": "MW", "time": "17:30-18:45", "cap": 10, "faculty": "Almas Shintemirov", "room": "7.322" },
+    { "course": "ROBT 716", "section": "1L", "title": "Neurorobotics", "us": 3, "ects": 6, "days": "MW", "time": "16:00-17:15", "cap": 15, "faculty": "Michele Folgheraiter", "room": "7.246" }
+  ]
+}

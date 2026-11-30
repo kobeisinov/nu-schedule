@@ -1,11 +1,12 @@
 import type { Catalog, Selection } from '../types';
+import { store } from './storage';
 
 export function encode(cat: Catalog, sel: Selection): string {
-  const keys = Object.values(sel)
+  return Object.values(sel)
     .flatMap((k) => Object.values(k))
     .map((id) => cat.sections.get(id)?.key)
-    .filter(Boolean);
-  return keys.join(',');
+    .filter(Boolean)
+    .join(',');
 }
 
 export function decode(cat: Catalog, raw: string | null): Selection | null {
@@ -19,13 +20,9 @@ export function decode(cat: Catalog, raw: string | null): Selection | null {
   return sel;
 }
 
-const storeKey = (id: string) => `nu-schedule:${id}`;
-
 export function load(cat: Catalog): Selection {
   try {
-    const raw = localStorage.getItem(storeKey(cat.id));
-    if (!raw) return {};
-    const sel = JSON.parse(raw) as Selection;
+    const sel = JSON.parse(store.get(cat.id) ?? '{}') as Selection;
     // Drop anything that no longer exists in the catalog.
     for (const [code, kinds] of Object.entries(sel)) {
       for (const [k, id] of Object.entries(kinds)) if (!cat.sections.has(id)) delete kinds[k];
@@ -38,9 +35,5 @@ export function load(cat: Catalog): Selection {
 }
 
 export function save(cat: Catalog, sel: Selection) {
-  try {
-    localStorage.setItem(storeKey(cat.id), JSON.stringify(sel));
-  } catch {
-    /* private mode etc. */
-  }
+  store.set(cat.id, JSON.stringify(sel));
 }

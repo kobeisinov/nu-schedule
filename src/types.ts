@@ -12,17 +12,31 @@ export interface RawSection {
   room: string | null;
 }
 
-/** A catalog = one school × level × term. Drop a new JSON into src/data/catalogs/ to add one. */
+/**
+ * Contents of one catalog file: src/data/catalogs/<year>-<season>/<school>-<level>.json
+ * Term, school and level come from the path, not the file (see src/data/index.ts).
+ */
 export interface RawCatalog {
-  id: string;            // "2027-spring-scai-master" — used in URLs and storage keys
-  term: string;          // "Spring 2027"
-  school: string;        // "SCAI"
-  schoolName: string;
-  level: string;         // "Master"
   start: string;         // ISO date
   end: string;
-  updated: string;       // date of the source PDF
+  updated: string;       // date printed on the registrar PDF
   sections: RawSection[];
+}
+
+/** Everything known about a catalog without loading it. */
+export interface CatalogMeta {
+  id: string;            // "2027-spring-scai-g" — storage key
+  path: string;          // "/schedule/2027-spring/scai/g"
+  termId: string;        // "2027-spring"
+  term: string;          // "Spring 2027"
+  termOrder: number;     // for sorting, newest first
+  schoolId: string;      // "scai"
+  school: string;        // "SCAI"
+  schoolName: string;    // "School of Computing and Artificial Intelligence"
+  levelId: string;       // "g"
+  level: string;         // "G"
+  levelName: string;     // "Graduate"
+  program: string;       // "SCAI · G"
 }
 
 export type Day = 0 | 1 | 2 | 3 | 4 | 5; // Mon..Sat
@@ -53,7 +67,7 @@ export interface Course {
   online: boolean;
 }
 
-export interface Catalog extends Omit<RawCatalog, 'sections'> {
+export interface Catalog extends CatalogMeta, Omit<RawCatalog, 'sections'> {
   courses: Course[];
   sections: Map<string, Section>;
   subjects: string[];

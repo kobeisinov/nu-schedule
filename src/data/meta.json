@@ -1,0 +1,11 @@
+{
+  "seasons": ["spring", "summer", "fall"],
+  "levels": [
+    { "id": "ug", "label": "UG", "name": "Undergraduate" },
+    { "id": "g", "label": "G", "name": "Graduate" },
+    { "id": "phd", "label": "PhD", "name": "Doctoral" }
+  ],
+  "schools": {
+    "scai": { "label": "SCAI", "name": "School of Computing and Artificial Intelligence" }
+  }
+}
